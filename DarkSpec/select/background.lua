@@ -5,7 +5,7 @@ local config = require("select.config")
 
 local background = {}
 
--- 数値表示定義の共通登録ヘルパー
+-- 数値表示定義の共通登録ヘルパー（beatoraja 仕様: align=0 右揃え, zeropadding=1 で先頭0埋め）
 local function add_num(skin, id, ref_id, digit, zeropadding)
     skin.value[#skin.value + 1] = {
         id = id,
@@ -18,8 +18,9 @@ local function add_num(skin, id, ref_id, digit, zeropadding)
         divy = refs.num_grid.divy,
         digit = digit,
         ref = ref_id,
-        align = 2,
+        align = 0,
         zeropadding = zeropadding or 0,
+        padding = zeropadding or 0,
     }
 end
 
@@ -122,9 +123,9 @@ function background.build(skin, theme, accent)
             "white", 1580, L.top_bar.y + 12, 300, 40, C.bg_panel_sub, 220
         )
 
-        add_num(skin, "sel_clock_hour", refs.number.TIME_HOUR, 2, 2)
-        add_num(skin, "sel_clock_min",  refs.number.TIME_MIN,  2, 2)
-        add_num(skin, "sel_clock_sec",  refs.number.TIME_SEC,  2, 2)
+        add_num(skin, "sel_clock_hour", refs.number.TIME_HOUR, 2, 1)
+        add_num(skin, "sel_clock_min",  refs.number.TIME_MIN,  2, 1)
+        add_num(skin, "sel_clock_sec",  refs.number.TIME_SEC,  2, 1)
 
         skin.text[#skin.text + 1] = {
             id = "sel_clock_sep1",

@@ -5,6 +5,7 @@ local config = require("select.config")
 
 local info_panel = {}
 
+-- 数値表示定義の共通登録ヘルパー（beatoraja 仕様: align=0 右揃え, zeropadding=1 で先頭0埋め）
 local function add_num(skin, id, ref_id, digit, zeropadding)
     skin.value[#skin.value + 1] = {
         id = id,
@@ -17,8 +18,9 @@ local function add_num(skin, id, ref_id, digit, zeropadding)
         divy = refs.num_grid.divy,
         digit = digit,
         ref = ref_id,
-        align = 2,
+        align = 0,
         zeropadding = zeropadding or 0,
+        padding = zeropadding or 0,
     }
 end
 
@@ -176,9 +178,9 @@ function info_panel.build(skin, theme, accent)
     add_num(skin, "info_val_notes", refs.number.TOTALNOTES, 5, 0)
     skin.destination[#skin.destination + 1] = helper.value_dst("info_val_notes", P.x + 304, P.y + 48, 21, 28, C.text_primary)
 
-    -- 曲長 (MM:SS)
+    -- 曲長 (MM:SS、秒は必ず2桁0埋め)
     add_num(skin, "info_val_len_min", refs.number.SONG_TIME_MIN, 2, 0)
-    add_num(skin, "info_val_len_sec", refs.number.SONG_TIME_SEC, 2, 2)
+    add_num(skin, "info_val_len_sec", refs.number.SONG_TIME_SEC, 2, 1)
     skin.text[#skin.text + 1] = {
         id = "info_val_len_sep",
         font = "default_font",
@@ -213,8 +215,35 @@ function info_panel.build(skin, theme, accent)
                 constantText = "NOTES DENSITY GRAPH",
             }
             skin.destination[#skin.destination + 1] = helper.text_dst(
-                "notes_graph_label", G.x + 24, G.y + G.h - 32, 300, 18, C.text_muted
+                "notes_graph_label", G.x + 24, G.y + G.h - 32, 260, 18, C.text_muted
             )
+
+            -- ユーザー指定配色に沿った凡例チップ
+            -- （beatoraja 標準の judgegraph type=0 は内部色固定のため、凡例とティントで案内）
+            local legend = {
+                { key = "note", label = "NOTE",    color = { r = 56,  g = 189, b = 248, a = 255 }, x = G.x + 260 },
+                { key = "ln",   label = "LN/CN",   color = { r = 59,  g = 130, b = 246, a = 255 }, x = G.x + 340 },
+                { key = "scr",  label = "SCRATCH", color = { r = 239, g = 68,  b = 68,  a = 255 }, x = G.x + 432 },
+                { key = "bss",  label = "BSS",     color = { r = 163, g = 230, b = 53,  a = 255 }, x = G.x + 540 },
+                { key = "mine", label = "MINE",    color = { r = 127, g = 29,  b = 29,  a = 255 }, x = G.x + 610 },
+            }
+            for _, lg in ipairs(legend) do
+                skin.destination[#skin.destination + 1] = helper.rect_dst(
+                    "white", lg.x, G.y + G.h - 28, 12, 12, lg.color, 255
+                )
+                local lid = "graph_legend_" .. lg.key
+                skin.text[#skin.text + 1] = {
+                    id = lid,
+                    font = "default_font",
+                    size = 13,
+                    align = 0,
+                    constantText = lg.label,
+                }
+                skin.destination[#skin.destination + 1] = helper.text_dst(
+                    lid, lg.x + 16, G.y + G.h - 30, 80, 14, C.text_muted
+                )
+            end
+
             skin.destination[#skin.destination + 1] = helper.rect_dst(
                 "white", G.x + 24, G.y + 20, graph_w, G.h - 62, C.bg_panel_sub, 240
             )
@@ -229,7 +258,7 @@ function info_panel.build(skin, theme, accent)
                 id = "sel_bpm_graph",
             }
             skin.destination[#skin.destination + 1] = helper.rect_dst(
-                "sel_notes_graph", G.x + 24, G.y + 20, graph_w, G.h - 62, accent, 210
+                "sel_notes_graph", G.x + 24, G.y + 20, graph_w, G.h - 62, { r = 255, g = 255, b = 255, a = 255 }, 255
             )
             skin.destination[#skin.destination + 1] = helper.rect_dst(
                 "sel_bpm_graph", G.x + 24, G.y + 20, graph_w, G.h - 62, theme.accents.amber, 160
@@ -240,7 +269,7 @@ function info_panel.build(skin, theme, accent)
             local sx = show_graph and (G.x + 768) or (G.x + 24)
             local sw = show_graph and 268 or (G.w - 48)
             skin.destination[#skin.destination + 1] = helper.rect_dst(
-                "white", sx, G.y + 20, sw, G.h - 40, C.bg_panel_sub, 240
+                "white", sx, G.y + 14, sw, G.h - 28, C.bg_panel_sub, 240
             )
             skin.text[#skin.text + 1] = {
                 id = "special_notes_label",
@@ -250,30 +279,32 @@ function info_panel.build(skin, theme, accent)
                 constantText = "SPECIAL NOTES",
             }
             skin.destination[#skin.destination + 1] = helper.text_dst(
-                "special_notes_label", sx + 14, G.y + G.h - 46, sw - 28, 18, accent
+                "special_notes_label", sx + 14, G.y + G.h - 38, sw - 28, 18, accent
             )
 
+            -- beatoraja 公式 SkinProperty.java の分類（BSS は独立枠 353）
             local specials = {
-                { key = "scr",  label = "SCR",  ref = refs.number.NOTES_SCR },
-                { key = "cn",   label = "CN",   ref = refs.number.NOTES_CN },
-                { key = "bss",  label = "BSS",  ref = refs.number.NOTES_BSS },
-                { key = "mine", label = "MINE", ref = refs.number.NOTES_MINE },
+                { key = "note",    label = "NOTE",    ref = refs.number.NOTES_NORMAL },
+                { key = "ln",      label = "LN/CN",   ref = refs.number.NOTES_LN },
+                { key = "scratch", label = "SCRATCH", ref = refs.number.NOTES_SCRATCH },
+                { key = "bss",     label = "BSS",     ref = refs.number.NOTES_BSS },
+                { key = "mine",    label = "MINE",    ref = refs.number.NOTES_MINE },
             }
             for i, sp in ipairs(specials) do
-                local ry = G.y + G.h - 52 - i * 24
+                local ry = G.y + G.h - 42 - i * 21
                 local lid = "sp_label_" .. sp.key
                 local vid = "sp_val_" .. sp.key
                 skin.text[#skin.text + 1] = {
                     id = lid,
                     font = "default_font",
-                    size = 15,
+                    size = 14,
                     align = 0,
                     constantText = sp.label,
                 }
-                add_num(skin, vid, sp.ref, 4, 0)
-                skin.destination[#skin.destination + 1] = helper.text_dst(lid, sx + 16, ry, 80, 18, C.text_muted)
-                -- 4桁 x 14px = 56px
-                skin.destination[#skin.destination + 1] = helper.value_dst(vid, sx + sw - 74, ry, 14, 18, C.text_primary)
+                add_num(skin, vid, sp.ref, 5, 0)
+                skin.destination[#skin.destination + 1] = helper.text_dst(lid, sx + 16, ry, 100, 16, C.text_muted)
+                -- 右揃え 5桁 x 13px = 65px
+                skin.destination[#skin.destination + 1] = helper.value_dst(vid, sx + sw - 82, ry, 13, 17, C.text_primary)
             end
         end
     end
