@@ -1,0 +1,51 @@
+-- DarkSpec リザルト画面 (Result) エントリポイント
+local theme   = require("common.theme")
+local options = require("common.options")
+local helper  = require("common.helper")
+
+local property = helper.concat(
+    options.common_properties,
+    {
+        -- 今後 リザルト画面固有の ON/OFF 設定をここに追加する
+    }
+)
+
+local offset = {}
+
+local header = {
+    type = 7, -- result skin
+    name = "DarkSpec Result",
+    w = theme.resolution.w,
+    h = theme.resolution.h,
+    scene = 3600000,
+    input = 500,
+    close = 1500,
+    fadeout = 500,
+    property = property,
+    offset = offset,
+}
+
+local function main()
+    local skin = {}
+    for k, v in pairs(header) do
+        skin[k] = v
+    end
+
+    skin.source = {}
+    skin.font = {}
+    skin.image = {}
+    skin.value = {}
+    skin.text = {}
+    skin.graph = {}
+    skin.gaugegraph = {}
+    skin.judgegraph = {}
+    skin.timingdistributiongraph = {}
+    skin.destination = {}
+
+    return skin
+end
+
+return {
+    header = header,
+    main = main,
+}
