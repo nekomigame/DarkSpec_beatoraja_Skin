@@ -1,17 +1,21 @@
 -- DarkSpec 選曲画面 (Music Select) エントリポイント
-local theme   = require("common.theme")
-local options = require("common.options")
-local helper  = require("common.helper")
+local theme       = require("common.theme")
+local options     = require("common.options")
+local helper      = require("common.helper")
+local config      = require("select.config")
+local background  = require("select.background")
+local songlist    = require("select.songlist")
+local info_panel  = require("select.info_panel")
+local score_panel = require("select.score_panel")
+local option_bar  = require("select.option_bar")
 
 local property = helper.concat(
     options.common_properties,
-    {
-        -- 今後 選曲画面固有の ON/OFF 設定をここに追加する
-    }
+    config.properties
 )
 
 local offset = {
-    -- 今後 選曲画面のオフセット定義をここに追加する
+    -- 今後 選曲画面の座標微調整オフセットをここに追加する
 }
 
 local header = {
@@ -33,28 +37,31 @@ local function main()
         skin[k] = v
     end
 
-    skin.source = {}
-    skin.font = {}
-    skin.image = {}
+    local accent = theme.get_accent(options.get_accent_name())
+
+    -- 共通ソース定義（矩形描画用の1x1白PNG）
+    skin.source = {
+        { id = "white", path = "common/parts/white.png" },
+    }
+    skin.font = {
+        -- フォントファイルは環境に合わせて common/parts/ へ配置して差し替え可能
+        { id = "default_font", path = "common/parts/font.ttf" },
+    }
+    skin.image = {
+        { id = "white", src = "white", x = 0, y = 0, w = 1, h = 1 },
+    }
     skin.value = {}
     skin.text = {}
     skin.slider = {}
     skin.graph = {}
-    skin.songlist = {
-        id = "songlist",
-        center = 6,
-        clickable = {},
-        listoff = {},
-        liston = {},
-        level = {},
-        lamp = {},
-        playerlamp = {},
-        rivallamp = {},
-        trophy = {},
-        label = {},
-        graph = nil,
-    }
     skin.destination = {}
+
+    -- 各 UI モジュールを構築
+    background.build(skin, theme, accent)
+    info_panel.build(skin, theme, accent)
+    score_panel.build(skin, theme, accent)
+    songlist.build(skin, theme, accent)
+    option_bar.build(skin, theme, accent)
 
     return skin
 end
