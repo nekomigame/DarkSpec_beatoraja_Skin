@@ -1,8 +1,26 @@
--- DarkSpec 選曲画面: 自己ベスト・判定内訳・統計・ランキング/ライバル比較パネル
+-- DarkSpec 選曲画面: 自己ベスト・判定内訳・統計・ランキング/ライバル比較パネル（実データ連動）
 local helper = require("common.helper")
+local refs   = require("common.refs")
 local config = require("select.config")
 
 local score_panel = {}
+
+local function add_num(skin, id, ref_id, digit, zeropadding)
+    skin.value[#skin.value + 1] = {
+        id = id,
+        src = refs.num_grid.src,
+        x = 0,
+        y = 0,
+        w = refs.num_grid.w,
+        h = refs.num_grid.h,
+        divx = refs.num_grid.divx,
+        divy = refs.num_grid.divy,
+        digit = digit,
+        ref = ref_id,
+        align = 2,
+        zeropadding = zeropadding or 0,
+    }
+end
 
 function score_panel.build(skin, theme, accent)
     local S = config.layout.score_panel
@@ -30,38 +48,44 @@ function score_panel.build(skin, theme, accent)
         "score_panel_title", S.x + 20, S.y + S.h - 36, 300, 20, accent
     )
 
-    -- ランク / EXスコア / スコアレート / ミス / コンボ の枠
+    -- 自己ベスト各項目（EXスコア / スコアレート / ミス数 / 最大コンボ / 理論値）
     local stats = {
-        "RANK", "EX SCORE", "RATE (%)", "MISS", "MAX COMBO",
+        { key = "ex",    label = "EX SCORE",  ref = refs.number.SCORE,      digit = 5 },
+        { key = "maxex", label = "MAX SCORE", ref = refs.number.MAXSCORE,   digit = 5 },
+        { key = "rate",  label = "RATE (%)",  ref = refs.number.SCORE_RATE, digit = 3 },
+        { key = "miss",  label = "MISS",      ref = refs.number.MINBP,      digit = 4 },
+        { key = "combo", label = "MAX COMBO", ref = refs.number.MAXCOMBO,   digit = 5 },
     }
-    for i, label in ipairs(stats) do
+    for i, st in ipairs(stats) do
         local ry = S.y + S.h - 46 - i * 32
-        local lid = "pb_label_" .. i
+        local lid = "pb_label_" .. st.key
+        local vid = "pb_val_" .. st.key
         skin.text[#skin.text + 1] = {
             id = lid,
             font = "default_font",
             size = 16,
             align = 0,
-            constantText = label,
+            constantText = st.label,
         }
-        skin.destination[#skin.destination + 1] = helper.text_dst(
-            lid, S.x + 24, ry, 140, 18, C.text_muted
-        )
+        add_num(skin, vid, st.ref, st.digit, 0)
+        skin.destination[#skin.destination + 1] = helper.text_dst(lid, S.x + 24, ry, 110, 18, C.text_muted)
+        skin.destination[#skin.destination + 1] = helper.value_dst(vid, S.x + 132, ry, 92, 18, C.text_primary)
     end
 
     -- 判定内訳表示（PG / GR / GD / BD / PR、ON/OFF 可能）
     if show_judge then
-        local jx = S.x + 240
+        local jx = S.x + 256
         local judges = {
-            { name = "PG", color = accent },
-            { name = "GR", color = theme.accents.emerald },
-            { name = "GD", color = theme.accents.amber },
-            { name = "BD", color = theme.colors.slow },
-            { name = "PR", color = theme.colors.danger },
+            { name = "PG", ref = refs.number.PERFECT, color = accent },
+            { name = "GR", ref = refs.number.GREAT,   color = theme.accents.emerald },
+            { name = "GD", ref = refs.number.GOOD,    color = theme.accents.amber },
+            { name = "BD", ref = refs.number.BAD,     color = theme.colors.slow },
+            { name = "PR", ref = refs.number.POOR,    color = theme.colors.danger },
         }
         for i, j in ipairs(judges) do
             local jy = S.y + S.h - 46 - i * 32
             local jid = "pb_judge_" .. string.lower(j.name)
+            local vid = "pb_jval_" .. string.lower(j.name)
             skin.text[#skin.text + 1] = {
                 id = jid,
                 font = "default_font",
@@ -69,26 +93,36 @@ function score_panel.build(skin, theme, accent)
                 align = 0,
                 constantText = j.name,
             }
-            skin.destination[#skin.destination + 1] = helper.text_dst(
-                jid, jx, jy, 60, 18, j.color
-            )
+            add_num(skin, vid, j.ref, 5, 0)
+            skin.destination[#skin.destination + 1] = helper.text_dst(jid, jx, jy, 48, 18, j.color)
+            skin.destination[#skin.destination + 1] = helper.value_dst(vid, jx + 56, jy, 100, 18, C.text_primary)
         end
     end
 
-    -- クリアランプ推移 / プレイ回数 / 最終プレイ日時フッター
+    -- プレイ回数 / クリア回数 フッター
     skin.destination[#skin.destination + 1] = helper.rect_dst(
         "white", S.x + 20, S.y + 14, score_w - 40, 34, C.bg_panel_sub, 230
     )
     skin.text[#skin.text + 1] = {
-        id = "pb_stats_footer",
+        id = "pb_play_label",
         font = "default_font",
         size = 15,
         align = 0,
-        constantText = "PLAY COUNT / LAST PLAY / LAMP HISTORY",
+        constantText = "PLAY",
     }
-    skin.destination[#skin.destination + 1] = helper.text_dst(
-        "pb_stats_footer", S.x + 32, S.y + 22, score_w - 64, 18, C.text_muted
-    )
+    skin.text[#skin.text + 1] = {
+        id = "pb_clear_label",
+        font = "default_font",
+        size = 15,
+        align = 0,
+        constantText = "CLEAR",
+    }
+    add_num(skin, "pb_play_val",  refs.number.PLAYCOUNT,  4, 0)
+    add_num(skin, "pb_clear_val", refs.number.CLEARCOUNT, 4, 0)
+    skin.destination[#skin.destination + 1] = helper.text_dst("pb_play_label",  S.x + 32,  S.y + 22, 56, 18, C.text_muted)
+    skin.destination[#skin.destination + 1] = helper.value_dst("pb_play_val",   S.x + 92,  S.y + 22, 72, 18, C.text_primary)
+    skin.destination[#skin.destination + 1] = helper.text_dst("pb_clear_label", S.x + 196, S.y + 22, 64, 18, C.text_muted)
+    skin.destination[#skin.destination + 1] = helper.value_dst("pb_clear_val",  S.x + 264, S.y + 22, 72, 18, accent)
 
     -- 2. オンラインランキング / ライバル比較パネル（ON/OFF 可能）
     if show_rival then
@@ -106,11 +140,22 @@ function score_panel.build(skin, theme, accent)
             "rival_panel_title", R.x + 20, R.y + R.h - 36, 360, 20, accent
         )
 
-        -- ランキング行のプレースホルダー枠
+        -- ランキング行（IR / ライバル取得後の流し込み先スロット）
         for i = 0, 4 do
             local ry = R.y + 20 + i * 40
             skin.destination[#skin.destination + 1] = helper.rect_dst(
                 "white", R.x + 20, ry, R.w - 40, 32, C.bg_panel_sub, 215
+            )
+            local rid = "rival_rank_slot_" .. (i + 1)
+            skin.text[#skin.text + 1] = {
+                id = rid,
+                font = "default_font",
+                size = 14,
+                align = 0,
+                constantText = string.format("#%d  ---", 5 - i),
+            }
+            skin.destination[#skin.destination + 1] = helper.text_dst(
+                rid, R.x + 34, ry + 8, R.w - 68, 16, C.text_muted
             )
         end
     end
