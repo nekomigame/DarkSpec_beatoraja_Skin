@@ -1,16 +1,17 @@
 -- DarkSpec 選曲画面: バー型曲リスト（EC:FN風 右側配置）・フォルダ内クリアランプ集計グラフ
 local helper = require("common.helper")
+local refs   = require("common.refs")
 local config = require("select.config")
 
 local songlist = {}
 
 -- 曲リストのバー座標テーブルを生成する
-local function build_bar_dst(image_id, x, y, w, h, gap, count, color, alpha)
+local function build_bar_dst(imageset_id, x, y, w, h, gap, count, color, alpha)
     local dst = {}
     for i = 0, count - 1 do
         local bar_y = y + (count - 1 - i) * (h + gap)
         dst[#dst + 1] = {
-            id = image_id,
+            id = imageset_id,
             dst = {
                 {
                     time = 0,
@@ -38,7 +39,7 @@ function songlist.build(skin, theme, accent)
         "white", L.x - 18, L.y - 10, L.w + 28, L.h + 20, C.bg_panel, 210
     )
 
-    -- 曲リスト用フォントテキスト定義（EC:FN風に右側でくっきり見せる）
+    -- 曲リスト用テキスト定義
     skin.text[#skin.text + 1] = {
         id = "songbar_title",
         font = "default_font",
@@ -46,16 +47,47 @@ function songlist.build(skin, theme, accent)
         align = 0,
         overflow = 1,
     }
-    skin.text[#skin.text + 1] = {
+
+    -- 曲リスト用レベル数値定義（beatoraja 公式仕様: level は skin.value を参照する）
+    skin.value[#skin.value + 1] = {
         id = "songbar_level",
-        font = "default_font",
-        size = 22,
+        src = refs.num_grid.src,
+        x = 0,
+        y = 0,
+        w = refs.num_grid.w,
+        h = refs.num_grid.h,
+        divx = refs.num_grid.divx,
+        divy = refs.num_grid.divy,
+        digit = 2,
         align = 2,
     }
 
-    -- 選択中 / 非選択バー用イメージ定義（panel_grad で立体感を出す）
-    skin.image[#skin.image + 1] = { id = "bar_off", src = "panel_grad", x = 0, y = 0, w = 64, h = 64 }
-    skin.image[#skin.image + 1] = { id = "bar_on",  src = "panel_grad", x = 0, y = 0, w = 64, h = 64 }
+    -- バー種別ごとの画像定義（公式 default/select.json 準拠: 8要素の imageset が必須）
+    -- 0: song, 1: folder, 2: table, 3: grade, 4: nograde, 5: command, 6: search, 7: nosong
+    local bar_ids = {
+        "bar-song",
+        "bar-folder",
+        "bar-table",
+        "bar-grade",
+        "bar-nograde",
+        "bar-command",
+        "bar-search",
+        "bar-nosong",
+    }
+    for _, bid in ipairs(bar_ids) do
+        skin.image[#skin.image + 1] = {
+            id = bid,
+            src = "panel_grad",
+            x = 0,
+            y = 0,
+            w = 64,
+            h = 64,
+        }
+    end
+    skin.imageset[#skin.imageset + 1] = {
+        id = "bar_set",
+        images = bar_ids,
+    }
 
     -- クリアランプ11状態（common/parts/lamp.png: 16x40 x 11横並び）
     local lamp_defs = {}
@@ -75,40 +107,51 @@ function songlist.build(skin, theme, accent)
         }
     end
 
-    -- 曲リスト本体
-    -- 注意: skin.songlist.graph は GraphDistribution 専用の構造体のため、
-    --       通常の skin.graph テーブルを渡すと SkinBar 生成が失敗するので nil にする。
+    -- 難易度7色分けのレベル表示定義
+    local level_colors = {
+        C.text_primary,
+        theme.difficulties.beginner,
+        theme.difficulties.normal,
+        theme.difficulties.hyper,
+        theme.difficulties.another,
+        theme.difficulties.insane,
+        theme.difficulties.unknown,
+    }
+    local level_defs = {}
+    for _, lc in ipairs(level_colors) do
+        level_defs[#level_defs + 1] = {
+            id = "songbar_level",
+            dst = {
+                {
+                    time = 0,
+                    x = 24,
+                    y = 16,
+                    w = 18,
+                    h = 24,
+                    a = 255,
+                    r = lc.r,
+                    g = lc.g,
+                    b = lc.b,
+                },
+            },
+        }
+    end
+
+    -- 曲リスト本体（listoff / liston は imageset "bar_set" を参照）
     skin.songlist = {
         id = "songlist",
         center = L.center,
         clickable = { 2, 3, 4, 5, 6, 7, 8, 9, 10 },
-        listoff = build_bar_dst("bar_off", L.x, L.y, L.w, L.bar_h, L.bar_gap, L.bar_count, C.bg_panel_sub, 235),
-        liston = build_bar_dst("bar_on", L.x - 16, L.y, L.w + 16, L.bar_h, L.bar_gap, L.bar_count, accent, 145),
-        level = {
-            {
-                id = "songbar_level",
-                dst = {
-                    {
-                        time = 0,
-                        x = 76,
-                        y = 16,
-                        w = 56,
-                        h = 24,
-                        a = 255,
-                        r = accent.r,
-                        g = accent.g,
-                        b = accent.b,
-                    },
-                },
-            },
-        },
+        listoff = build_bar_dst("bar_set", L.x, L.y, L.w, L.bar_h, L.bar_gap, L.bar_count, C.bg_panel_sub, 235),
+        liston = build_bar_dst("bar_set", L.x - 16, L.y, L.w + 16, L.bar_h, L.bar_gap, L.bar_count, accent, 145),
         text = {
             {
                 id = "songbar_title",
+                filter = 1,
                 dst = {
                     {
                         time = 0,
-                        x = 96,
+                        x = 92,
                         y = 16,
                         w = L.w - 130,
                         h = 26,
@@ -119,7 +162,25 @@ function songlist.build(skin, theme, accent)
                     },
                 },
             },
+            {
+                id = "songbar_title",
+                filter = 1,
+                dst = {
+                    {
+                        time = 0,
+                        x = 92,
+                        y = 16,
+                        w = L.w - 130,
+                        h = 26,
+                        a = 255,
+                        r = theme.accents.amber.r,
+                        g = theme.accents.amber.g,
+                        b = theme.accents.amber.b,
+                    },
+                },
+            },
         },
+        level = level_defs,
         lamp = lamp_defs,
         playerlamp = lamp_defs,
         rivallamp = {},
@@ -129,7 +190,6 @@ function songlist.build(skin, theme, accent)
     }
 
     -- 曲リスト配置
-    -- beatoraja は destination の dst が空だと「描画されないSkinObject」として削除するため必須
     skin.destination[#skin.destination + 1] = {
         id = "songlist",
         dst = {
@@ -153,7 +213,7 @@ function songlist.build(skin, theme, accent)
         "white", L.x - 16, center_y, 6, L.bar_h, accent, 255
     )
 
-    -- フォルダ内クリアランプ集計グラフ（独立した skin.graph として安全に描画）
+    -- フォルダ内クリアランプ集計グラフ
     if config.is_on(config.ids.LAMP_GRAPH_ON, config.ids.LAMP_GRAPH_OFF) then
         local G = L.lamp_graph
         skin.destination[#skin.destination + 1] = helper.rect_dst(
