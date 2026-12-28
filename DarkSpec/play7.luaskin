@@ -1,0 +1,60 @@
+-- DarkSpec 7keys (SP) プレイスキン エントリポイント
+local theme   = require("common.theme")
+local options = require("common.options")
+local helper  = require("common.helper")
+
+local property = helper.concat(
+    options.common_properties,
+    {
+        -- 今後 play7 固有の ON/OFF 設定をここに追加する
+    }
+)
+
+local offset = {
+    -- 今後 レーン位置・判定文字位置・スコアグラフ等のオフセットをここに追加する
+}
+
+local header = {
+    type = 0, -- 7keys play skin
+    name = "DarkSpec 7KEYS",
+    w = theme.resolution.w,
+    h = theme.resolution.h,
+    loadend = 2000,
+    playstart = 1000,
+    scene = 3600000,
+    input = 500,
+    close = 1500,
+    fadeout = 1000,
+    property = property,
+    offset = offset,
+}
+
+local function main()
+    local skin = {}
+    for k, v in pairs(header) do
+        skin[k] = v
+    end
+
+    skin.source = {}
+    skin.font = {}
+    skin.image = {}
+    skin.value = {}
+    skin.text = {}
+    skin.slider = {}
+    skin.graph = {}
+    skin.gauge = {
+        id = "gauge",
+        nodes = {},
+    }
+    skin.judgegraph = {}
+    skin.bpmgraph = {}
+    skin.timingvisualizer = {}
+    skin.destination = {}
+
+    return skin
+end
+
+return {
+    header = header,
+    main = main,
+}
