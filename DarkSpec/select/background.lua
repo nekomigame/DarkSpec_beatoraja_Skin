@@ -92,15 +92,25 @@ function background.build(skin, theme, accent)
             "sel_ir_player", 1160, L.top_bar.y + 21, 240, 22, C.text_primary
         )
         skin.text[#skin.text + 1] = {
-            id = "sel_ir_status",
+            id = "sel_ir_online",
             font = "default_font",
-            size = 16,
+            size = 15,
             align = 2,
-            constantText = "IR READY",
+            constantText = "IR ONLINE",
+        }
+        skin.text[#skin.text + 1] = {
+            id = "sel_ir_offline",
+            font = "default_font",
+            size = 15,
+            align = 2,
+            constantText = "OFFLINE",
         }
         -- align=2 は x がテキスト右端基準
         skin.destination[#skin.destination + 1] = helper.text_dst(
-            "sel_ir_status", 1544, L.top_bar.y + 22, 134, 20, accent
+            "sel_ir_online", 1544, L.top_bar.y + 22, 134, 20, theme.accents.emerald, { refs.op.ONLINE }
+        )
+        skin.destination[#skin.destination + 1] = helper.text_dst(
+            "sel_ir_offline", 1544, L.top_bar.y + 22, 134, 20, C.text_muted, { refs.op.OFFLINE }
         )
     end
 

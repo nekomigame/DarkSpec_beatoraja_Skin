@@ -55,6 +55,56 @@ refs.number = {
     NOTES_CN        = 351,
     NOTES_BSS       = 352,
     NOTES_MINE      = 353,
+
+    -- ランキングスコア (1〜5位)
+    RANKING_SCORE_1 = 380,
+    RANKING_SCORE_2 = 381,
+    RANKING_SCORE_3 = 382,
+    RANKING_SCORE_4 = 383,
+    RANKING_SCORE_5 = 384,
+
+    -- フォルダ内曲数 / クリア数
+    FOLDER_TOTAL    = 300,
+    FOLDER_CLEAR    = 301,
+
+    -- プレイオプション状態 / IR セッション情報
+    OPT_RANDOM      = 42,
+    OPT_GAUGE       = 40,
+    OPT_HS          = 10,
+    SESSION_MIN     = 23,
+    SESSION_SEC     = 24,
+}
+
+-- 条件分岐用 op ID (OPTION_*)
+refs.op = {
+    -- IR / オンライン状態
+    OFFLINE         = 50,
+    ONLINE          = 51,
+
+    -- 難易度 (0: UNKNOWN 〜 5: INSANE)
+    DIFF_OTHER      = 150,
+    DIFF_BEGINNER   = 151,
+    DIFF_NORMAL     = 152,
+    DIFF_HYPER      = 153,
+    DIFF_ANOTHER    = 154,
+    DIFF_INSANE     = 155,
+
+    -- 判定ランク
+    JUDGE_VERYHARD  = 180,
+    JUDGE_HARD      = 181,
+    JUDGE_NORMAL    = 182,
+    JUDGE_EASY      = 183,
+    JUDGE_VERYEASY  = 184,
+
+    -- 自己ベストランク
+    RANK_AAA        = 200,
+    RANK_AA         = 201,
+    RANK_A          = 202,
+    RANK_B          = 203,
+    RANK_C          = 204,
+    RANK_D          = 205,
+    RANK_E          = 206,
+    RANK_F          = 207,
 }
 
 -- 数値画像ソースのセル幅・高さ定義（num.png 作成時の基準サイズ）

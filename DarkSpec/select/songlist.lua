@@ -56,7 +56,24 @@ function songlist.build(skin, theme, accent)
     -- 選択中 / 非選択バー用イメージ定義
     skin.image[#skin.image + 1] = { id = "bar_off",  src = "white", x = 0, y = 0, w = 1, h = 1 }
     skin.image[#skin.image + 1] = { id = "bar_on",   src = "white", x = 0, y = 0, w = 1, h = 1 }
-    skin.image[#skin.image + 1] = { id = "bar_lamp", src = "white", x = 0, y = 0, w = 1, h = 1 }
+
+    -- クリアランプ11状態（common/parts/lamp.png: 16x40 x 11横並び）
+    local lamp_defs = {}
+    for idx = 0, 10 do
+        local lid = "bar_lamp_" .. idx
+        skin.image[#skin.image + 1] = {
+            id = lid,
+            src = "lamp",
+            x = idx * 16,
+            y = 0,
+            w = 16,
+            h = 40,
+        }
+        lamp_defs[#lamp_defs + 1] = {
+            id = lid,
+            dst = { { time = 0, x = 0, y = 8, w = 12, h = 40 } },
+        }
+    end
 
     -- 曲リスト本体（listoff / liston は bar_off / bar_on イメージを参照）
     skin.songlist = {
@@ -66,19 +83,24 @@ function songlist.build(skin, theme, accent)
         listoff = build_bar_dst("bar_off", L.x, L.y, L.w, L.bar_h, L.bar_gap, L.bar_count, C.bg_panel_sub, 200),
         liston = build_bar_dst("bar_on", L.x - 12, L.y, L.w + 12, L.bar_h, L.bar_gap, L.bar_count, accent, 95),
         level = {
-            { id = "songbar_level", dst = { { time = 0, x = 72, y = 16, w = 64, h = 24 } } },
+            { id = "songbar_level", dst = { { time = 0, x = 76, y = 16, w = 52, h = 24 } } },
         },
         text = {
-            { id = "songbar_title", dst = { { time = 0, x = 92, y = 16, w = L.w - 140, h = 26 } } },
+            { id = "songbar_title", dst = { { time = 0, x = 96, y = 16, w = L.w - 152, h = 26 } } },
         },
-        lamp = {
-            { id = "bar_lamp", dst = { { time = 0, x = 0, y = 0, w = 8, h = L.bar_h } } },
-        },
-        playerlamp = {},
+        lamp = lamp_defs,
+        playerlamp = lamp_defs,
         rivallamp = {},
         trophy = {},
         label = {},
-        graph = nil,
+        graph = {
+            id = "folder_lamp_bar",
+            src = "white",
+            x = 0,
+            y = 0,
+            w = 1,
+            h = 1,
+        },
     }
 
     -- 曲リスト配置

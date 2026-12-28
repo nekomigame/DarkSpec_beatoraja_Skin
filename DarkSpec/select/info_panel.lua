@@ -27,15 +27,18 @@ function info_panel.build(skin, theme, accent)
     local G = config.layout.graph_panel
     local C = theme.colors
 
-    -- 1. 楽曲・譜面情報パネル背景 + 左アクセントライン
+    -- 1. 楽曲・譜面情報パネル背景 + グラデーション質感 + 左アクセントライン
     skin.destination[#skin.destination + 1] = helper.rect_dst(
         "white", P.x, P.y, P.w, P.h, C.bg_panel, 225
+    )
+    skin.destination[#skin.destination + 1] = helper.rect_dst(
+        "panel_grad", P.x, P.y, P.w, P.h, C.bg_panel_sub, 65
     )
     skin.destination[#skin.destination + 1] = helper.rect_dst(
         "white", P.x, P.y, 4, P.h, accent, 255
     )
 
-    -- ジャンル / 難易度・判定ランク枠
+    -- ジャンル
     skin.text[#skin.text + 1] = {
         id = "info_genre",
         font = "default_font",
@@ -44,23 +47,56 @@ function info_panel.build(skin, theme, accent)
         ref = refs.text.GENRE,
     }
     skin.destination[#skin.destination + 1] = helper.text_dst(
-        "info_genre", P.x + 28, P.y + P.h - 44, P.w - 260, 24, accent
+        "info_genre", P.x + 28, P.y + P.h - 44, P.w - 380, 24, accent
     )
 
-    skin.destination[#skin.destination + 1] = helper.rect_dst(
-        "white", P.x + P.w - 210, P.y + P.h - 50, 182, 34, C.bg_panel_sub, 255
-    )
-    skin.text[#skin.text + 1] = {
-        id = "info_judge_rank",
-        font = "default_font",
-        size = 18,
-        align = 1,
-        constantText = "JUDGE / DIFF",
+    -- 難易度バッジ（common/parts/diff_badge.png: 96x24 x 6種縦並び）
+    local diffs = {
+        { id = "diff_other",    y = 0,   op = refs.op.DIFF_OTHER },
+        { id = "diff_beginner", y = 24,  op = refs.op.DIFF_BEGINNER },
+        { id = "diff_normal",   y = 48,  op = refs.op.DIFF_NORMAL },
+        { id = "diff_hyper",    y = 72,  op = refs.op.DIFF_HYPER },
+        { id = "diff_another",  y = 96,  op = refs.op.DIFF_ANOTHER },
+        { id = "diff_insane",   y = 120, op = refs.op.DIFF_INSANE },
     }
-    -- align=1 は x が中央基準（枠: x=P.x+P.w-210, w=182 → 中央 P.x+P.w-119）
-    skin.destination[#skin.destination + 1] = helper.text_dst(
-        "info_judge_rank", P.x + P.w - 119, P.y + P.h - 42, 166, 20, C.text_primary
+    for _, d in ipairs(diffs) do
+        skin.image[#skin.image + 1] = {
+            id = d.id,
+            src = "diff_badge",
+            x = 0,
+            y = d.y,
+            w = 96,
+            h = 24,
+        }
+        skin.destination[#skin.destination + 1] = helper.rect_dst(
+            d.id, P.x + P.w - 320, P.y + P.h - 48, 108, 28, { r = 255, g = 255, b = 255, a = 255 }, 255, { d.op }
+        )
+    end
+
+    -- 判定ランク表示（op 条件切替）
+    skin.destination[#skin.destination + 1] = helper.rect_dst(
+        "white", P.x + P.w - 196, P.y + P.h - 48, 168, 28, C.bg_panel_sub, 255
     )
+    local judge_ranks = {
+        { key = "vh", text = "VERY HARD", op = refs.op.JUDGE_VERYHARD, color = C.danger },
+        { key = "h",  text = "HARD",      op = refs.op.JUDGE_HARD,     color = C.slow },
+        { key = "n",  text = "NORMAL",    op = refs.op.JUDGE_NORMAL,   color = C.text_primary },
+        { key = "e",  text = "EASY",      op = refs.op.JUDGE_EASY,     color = theme.accents.emerald },
+        { key = "ve", text = "VERY EASY", op = refs.op.JUDGE_VERYEASY, color = accent },
+    }
+    for _, jr in ipairs(judge_ranks) do
+        local tid = "info_judge_rank_" .. jr.key
+        skin.text[#skin.text + 1] = {
+            id = tid,
+            font = "default_font",
+            size = 16,
+            align = 1,
+            constantText = jr.text,
+        }
+        skin.destination[#skin.destination + 1] = helper.text_dst(
+            tid, P.x + P.w - 112, P.y + P.h - 42, 152, 18, jr.color, { jr.op }
+        )
+    end
 
     -- タイトル / サブタイトル / アーティスト
     skin.text[#skin.text + 1] = {

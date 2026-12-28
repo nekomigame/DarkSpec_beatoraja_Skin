@@ -12,9 +12,12 @@ function option_bar.build(skin, theme, accent)
     local B = config.layout.option_bar
     local C = theme.colors
 
-    -- ボトムバー背景 + 上部ボーダー
+    -- ボトムバー背景 + グラデーション質感 + 上部ボーダー
     skin.destination[#skin.destination + 1] = helper.rect_dst(
         "white", B.x, B.y, B.w, B.h, C.bg_panel, 235
+    )
+    skin.destination[#skin.destination + 1] = helper.rect_dst(
+        "panel_grad", B.x, B.y, B.w, B.h, C.bg_panel_sub, 55
     )
     skin.destination[#skin.destination + 1] = helper.rect_dst(
         "white", B.x, B.h - 1, B.w, 1, C.border, 200

@@ -33,9 +33,12 @@ function score_panel.build(skin, theme, accent)
     -- ライバルパネルを OFF にした場合はスコアパネルを横幅いっぱいに拡張する
     local score_w = show_rival and S.w or (S.w + 20 + R.w)
 
-    -- 1. 自己ベスト詳細パネル
+    -- 1. 自己ベスト詳細パネル + グラデーション質感
     skin.destination[#skin.destination + 1] = helper.rect_dst(
         "white", S.x, S.y, score_w, S.h, C.bg_panel, 225
+    )
+    skin.destination[#skin.destination + 1] = helper.rect_dst(
+        "panel_grad", S.x, S.y, score_w, S.h, C.bg_panel_sub, 60
     )
     skin.text[#skin.text + 1] = {
         id = "score_panel_title",
@@ -47,6 +50,31 @@ function score_panel.build(skin, theme, accent)
     skin.destination[#skin.destination + 1] = helper.text_dst(
         "score_panel_title", S.x + 20, S.y + S.h - 36, 300, 20, accent
     )
+
+    -- 自己ベストランク表示（AAA〜F、op 条件切替）
+    local rank_defs = {
+        { key = "aaa", text = "AAA", op = refs.op.RANK_AAA, color = theme.accents.amber },
+        { key = "aa",  text = "AA",  op = refs.op.RANK_AA,  color = theme.accents.amber },
+        { key = "a",   text = "A",   op = refs.op.RANK_A,   color = theme.accents.emerald },
+        { key = "b",   text = "B",   op = refs.op.RANK_B,   color = theme.accents.cyan },
+        { key = "c",   text = "C",   op = refs.op.RANK_C,   color = C.text_primary },
+        { key = "d",   text = "D",   op = refs.op.RANK_D,   color = C.text_muted },
+        { key = "e",   text = "E",   op = refs.op.RANK_E,   color = C.text_muted },
+        { key = "f",   text = "F",   op = refs.op.RANK_F,   color = C.danger },
+    }
+    for _, rk in ipairs(rank_defs) do
+        local rid = "pb_rank_" .. rk.key
+        skin.text[#skin.text + 1] = {
+            id = rid,
+            font = "default_font",
+            size = 24,
+            align = 2,
+            constantText = rk.text,
+        }
+        skin.destination[#skin.destination + 1] = helper.text_dst(
+            rid, S.x + score_w - 24, S.y + S.h - 40, 80, 24, rk.color, { rk.op }
+        )
+    end
 
     -- 自己ベスト各項目（EXスコア / スコアレート / ミス数 / 最大コンボ / 理論値）
     local stats = {
@@ -142,23 +170,33 @@ function score_panel.build(skin, theme, accent)
             "rival_panel_title", R.x + 20, R.y + R.h - 36, 360, 20, accent
         )
 
-        -- ランキング行（IR / ライバル取得後の流し込み先スロット）
+        -- ランキング行（IR / ライバルスコア連動スロット）
         for i = 0, 4 do
+            local rank_num = 5 - i
             local ry = R.y + 20 + i * 40
             skin.destination[#skin.destination + 1] = helper.rect_dst(
                 "white", R.x + 20, ry, R.w - 40, 32, C.bg_panel_sub, 215
             )
-            local rid = "rival_rank_slot_" .. (i + 1)
+            local rid = "rival_rank_slot_" .. rank_num
             skin.text[#skin.text + 1] = {
                 id = rid,
                 font = "default_font",
                 size = 14,
                 align = 0,
-                constantText = string.format("#%d  ---", 5 - i),
+                constantText = string.format("#%d", rank_num),
             }
             skin.destination[#skin.destination + 1] = helper.text_dst(
-                rid, R.x + 34, ry + 8, R.w - 68, 16, C.text_muted
+                rid, R.x + 34, ry + 8, 40, 16, accent
             )
+
+            local score_ref = refs.number["RANKING_SCORE_" .. rank_num]
+            if score_ref then
+                local vid = "rival_rank_score_" .. rank_num
+                add_num(skin, vid, score_ref, 5, 0)
+                skin.destination[#skin.destination + 1] = helper.value_dst(
+                    vid, R.x + R.w - 110, ry + 7, 14, 18, C.text_primary
+                )
+            end
         end
     end
 end
