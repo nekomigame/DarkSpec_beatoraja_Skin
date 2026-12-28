@@ -61,19 +61,20 @@ function background.build(skin, theme, accent)
         "sel_search_text", 56, L.top_bar.y + 20, 390, 24, C.text_primary
     )
 
-    -- ソート / フィルタ状態表示
+    -- 選択中タイトル / フォルダ名表示（枠幅を広げて文字のはみ出しを防止）
     skin.text[#skin.text + 1] = {
         id = "sel_sort_label",
         font = "default_font",
         size = 18,
         align = 0,
         ref = refs.text.FULLTITLE,
+        overflow = 1,
     }
     skin.destination[#skin.destination + 1] = helper.rect_dst(
-        "white", 480, L.top_bar.y + 12, 320, 40, C.bg_panel_sub, 220
+        "white", 480, L.top_bar.y + 12, 620, 40, C.bg_panel_sub, 220
     )
     skin.destination[#skin.destination + 1] = helper.text_dst(
-        "sel_sort_label", 496, L.top_bar.y + 21, 290, 22, accent
+        "sel_sort_label", 496, L.top_bar.y + 21, 588, 22, accent
     )
 
     -- IR 接続状態 / プロフィールバー（ON/OFF 可能）
