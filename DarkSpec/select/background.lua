@@ -98,12 +98,14 @@ function background.build(skin, theme, accent)
             align = 2,
             constantText = "IR READY",
         }
+        -- align=2 は x がテキスト右端基準
         skin.destination[#skin.destination + 1] = helper.text_dst(
-            "sel_ir_status", 1410, L.top_bar.y + 22, 134, 20, accent
+            "sel_ir_status", 1544, L.top_bar.y + 22, 134, 20, accent
         )
     end
 
     -- 時計 (HH:MM:SS)（ON/OFF 可能）
+    -- num.png (24x32) の縦横比 0.75 を維持するため、h=24 に対して 1桁幅 w=18 を指定
     if config.is_on(config.ids.CLOCK_ON, config.ids.CLOCK_OFF) then
         skin.destination[#skin.destination + 1] = helper.rect_dst(
             "white", 1580, L.top_bar.y + 12, 300, 40, C.bg_panel_sub, 220
@@ -116,24 +118,25 @@ function background.build(skin, theme, accent)
         skin.text[#skin.text + 1] = {
             id = "sel_clock_sep1",
             font = "default_font",
-            size = 20,
+            size = 22,
             align = 1,
             constantText = ":",
         }
         skin.text[#skin.text + 1] = {
             id = "sel_clock_sep2",
             font = "default_font",
-            size = 20,
+            size = 22,
             align = 1,
             constantText = ":",
         }
 
         local cy = L.top_bar.y + 20
-        skin.destination[#skin.destination + 1] = helper.value_dst("sel_clock_hour", 1630, cy, 48, 24, C.text_primary)
-        skin.destination[#skin.destination + 1] = helper.text_dst("sel_clock_sep1",  1680, cy, 16, 24, C.text_muted)
-        skin.destination[#skin.destination + 1] = helper.value_dst("sel_clock_min",  1698, cy, 48, 24, C.text_primary)
-        skin.destination[#skin.destination + 1] = helper.text_dst("sel_clock_sep2",  1748, cy, 16, 24, C.text_muted)
-        skin.destination[#skin.destination + 1] = helper.value_dst("sel_clock_sec",  1766, cy, 48, 24, C.text_muted)
+        -- 2桁 x 18px = 36px 単位で中央揃え配置 (枠: 1580..1880, 中央: 1730)
+        skin.destination[#skin.destination + 1] = helper.value_dst("sel_clock_hour", 1656, cy, 18, 24, C.text_primary)
+        skin.destination[#skin.destination + 1] = helper.text_dst("sel_clock_sep1",  1700, cy, 12, 24, C.text_muted)
+        skin.destination[#skin.destination + 1] = helper.value_dst("sel_clock_min",  1712, cy, 18, 24, C.text_primary)
+        skin.destination[#skin.destination + 1] = helper.text_dst("sel_clock_sep2",  1756, cy, 12, 24, C.text_muted)
+        skin.destination[#skin.destination + 1] = helper.value_dst("sel_clock_sec",  1768, cy, 18, 24, C.text_muted)
     end
 end
 

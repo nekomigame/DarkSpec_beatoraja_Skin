@@ -57,8 +57,9 @@ function info_panel.build(skin, theme, accent)
         align = 1,
         constantText = "JUDGE / DIFF",
     }
+    -- align=1 は x が中央基準（枠: x=P.x+P.w-210, w=182 → 中央 P.x+P.w-119）
     skin.destination[#skin.destination + 1] = helper.text_dst(
-        "info_judge_rank", P.x + P.w - 202, P.y + P.h - 42, 166, 20, C.text_primary
+        "info_judge_rank", P.x + P.w - 119, P.y + P.h - 42, 166, 20, C.text_primary
     )
 
     -- タイトル / サブタイトル / アーティスト
@@ -127,17 +128,17 @@ function info_panel.build(skin, theme, accent)
         )
     end
 
-    -- BPM (MIN - MAIN - MAX)
+    -- BPM (MIN - MAIN - MAX)（num.png 比率 0.75: h=28→w=21, h=18→w=14）
     add_num(skin, "info_val_bpm_main", refs.number.MAINBPM, 4, 0)
     add_num(skin, "info_val_bpm_min",  refs.number.MINBPM,  3, 0)
     add_num(skin, "info_val_bpm_max",  refs.number.MAXBPM,  3, 0)
-    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_bpm_main", P.x + 44,  P.y + 52, 96, 32, C.text_primary)
-    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_bpm_min",  P.x + 148, P.y + 44, 48, 18, C.text_muted)
-    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_bpm_max",  P.x + 200, P.y + 44, 48, 18, C.text_muted)
+    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_bpm_main", P.x + 44,  P.y + 48, 21, 28, C.text_primary)
+    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_bpm_min",  P.x + 148, P.y + 62, 14, 18, C.text_muted)
+    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_bpm_max",  P.x + 148, P.y + 42, 14, 18, C.text_muted)
 
-    -- 総ノーツ数
+    -- 総ノーツ数（5桁 x 21px = 105px）
     add_num(skin, "info_val_notes", refs.number.TOTALNOTES, 5, 0)
-    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_notes", P.x + 304, P.y + 52, 160, 32, C.text_primary)
+    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_notes", P.x + 304, P.y + 48, 21, 28, C.text_primary)
 
     -- 曲長 (MM:SS)
     add_num(skin, "info_val_len_min", refs.number.SONG_TIME_MIN, 2, 0)
@@ -149,13 +150,13 @@ function info_panel.build(skin, theme, accent)
         align = 1,
         constantText = ":",
     }
-    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_len_min", P.x + 568, P.y + 52, 56, 32, C.text_primary)
-    skin.destination[#skin.destination + 1] = helper.text_dst("info_val_len_sep",  P.x + 626, P.y + 56, 16, 24, C.text_muted)
-    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_len_sec", P.x + 644, P.y + 52, 56, 32, C.text_primary)
+    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_len_min", P.x + 568, P.y + 48, 21, 28, C.text_primary)
+    skin.destination[#skin.destination + 1] = helper.text_dst("info_val_len_sep",  P.x + 620, P.y + 52, 12, 24, C.text_muted)
+    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_len_sec", P.x + 632, P.y + 48, 21, 28, C.text_primary)
 
-    -- 譜面レベル
+    -- 譜面レベル（2桁 x 21px = 42px）
     add_num(skin, "info_val_level", refs.number.PLAYLEVEL, 2, 0)
-    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_level", P.x + 840, P.y + 52, 120, 32, accent)
+    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_level", P.x + 840, P.y + 48, 21, 28, accent)
 
     -- 2. 密度グラフ (judgegraph) & 特殊ノーツ内訳パネル（ON/OFF 可能）
     local show_graph = config.is_on(config.ids.NOTES_GRAPH_ON, config.ids.NOTES_GRAPH_OFF)
@@ -235,7 +236,8 @@ function info_panel.build(skin, theme, accent)
                 }
                 add_num(skin, vid, sp.ref, 4, 0)
                 skin.destination[#skin.destination + 1] = helper.text_dst(lid, sx + 16, ry, 80, 18, C.text_muted)
-                skin.destination[#skin.destination + 1] = helper.value_dst(vid, sx + sw - 108, ry, 92, 18, C.text_primary)
+                -- 4桁 x 14px = 56px
+                skin.destination[#skin.destination + 1] = helper.value_dst(vid, sx + sw - 74, ry, 14, 18, C.text_primary)
             end
         end
     end

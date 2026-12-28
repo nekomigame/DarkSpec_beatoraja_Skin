@@ -69,7 +69,8 @@ function score_panel.build(skin, theme, accent)
         }
         add_num(skin, vid, st.ref, st.digit, 0)
         skin.destination[#skin.destination + 1] = helper.text_dst(lid, S.x + 24, ry, 110, 18, C.text_muted)
-        skin.destination[#skin.destination + 1] = helper.value_dst(vid, S.x + 132, ry, 92, 18, C.text_primary)
+        -- 1桁幅 w=14, h=18（num.png 比率 0.75 を維持）
+        skin.destination[#skin.destination + 1] = helper.value_dst(vid, S.x + 150, ry, 14, 18, C.text_primary)
     end
 
     -- 判定内訳表示（PG / GR / GD / BD / PR、ON/OFF 可能）
@@ -95,7 +96,8 @@ function score_panel.build(skin, theme, accent)
             }
             add_num(skin, vid, j.ref, 5, 0)
             skin.destination[#skin.destination + 1] = helper.text_dst(jid, jx, jy, 48, 18, j.color)
-            skin.destination[#skin.destination + 1] = helper.value_dst(vid, jx + 56, jy, 100, 18, C.text_primary)
+            -- 5桁 x 14px = 70px（パネル右端 S.x+520 内に収まる）
+            skin.destination[#skin.destination + 1] = helper.value_dst(vid, jx + 60, jy, 14, 18, C.text_primary)
         end
     end
 
@@ -120,9 +122,9 @@ function score_panel.build(skin, theme, accent)
     add_num(skin, "pb_play_val",  refs.number.PLAYCOUNT,  4, 0)
     add_num(skin, "pb_clear_val", refs.number.CLEARCOUNT, 4, 0)
     skin.destination[#skin.destination + 1] = helper.text_dst("pb_play_label",  S.x + 32,  S.y + 22, 56, 18, C.text_muted)
-    skin.destination[#skin.destination + 1] = helper.value_dst("pb_play_val",   S.x + 92,  S.y + 22, 72, 18, C.text_primary)
-    skin.destination[#skin.destination + 1] = helper.text_dst("pb_clear_label", S.x + 196, S.y + 22, 64, 18, C.text_muted)
-    skin.destination[#skin.destination + 1] = helper.value_dst("pb_clear_val",  S.x + 264, S.y + 22, 72, 18, accent)
+    skin.destination[#skin.destination + 1] = helper.value_dst("pb_play_val",   S.x + 96,  S.y + 22, 14, 18, C.text_primary)
+    skin.destination[#skin.destination + 1] = helper.text_dst("pb_clear_label", S.x + 210, S.y + 22, 64, 18, C.text_muted)
+    skin.destination[#skin.destination + 1] = helper.value_dst("pb_clear_val",  S.x + 286, S.y + 22, 14, 18, accent)
 
     -- 2. オンラインランキング / ライバル比較パネル（ON/OFF 可能）
     if show_rival then
