@@ -92,6 +92,7 @@ function songlist.build(skin, theme, accent)
 
     -- フォルダ内クリアランプ集計グラフ（ON/OFF 可能）
     if config.is_on(config.ids.LAMP_GRAPH_ON, config.ids.LAMP_GRAPH_OFF) then
+        -- フォルダ内クリアランプ集計グラフ（songlist.graph と連動）
         local G = L.lamp_graph
         skin.destination[#skin.destination + 1] = helper.rect_dst(
             "white", G.x, G.y, G.w, G.h, C.bg_panel, 225
@@ -106,12 +107,21 @@ function songlist.build(skin, theme, accent)
         skin.destination[#skin.destination + 1] = helper.text_dst(
             "folder_lamp_label", G.x + 12, G.y + 9, 220, 18, C.text_muted
         )
-        -- 集計バーの土台（今後 beatoraja songlist.graph / lampcount と詳細接続）
+        skin.graph[#skin.graph + 1] = {
+            id = "folder_lamp_bar",
+            src = "white",
+            x = 0,
+            y = 0,
+            w = 1,
+            h = 1,
+            angle = 0,
+            type = 100, -- フォルダクリアランプ達成率グラフ
+        }
         skin.destination[#skin.destination + 1] = helper.rect_dst(
             "white", G.x + 240, G.y + 10, G.w - 256, 16, C.bg_panel_sub, 255
         )
         skin.destination[#skin.destination + 1] = helper.rect_dst(
-            "white", G.x + 240, G.y + 10, 4, 16, accent, 255
+            "folder_lamp_bar", G.x + 240, G.y + 10, G.w - 256, 16, accent, 220
         )
     end
 end

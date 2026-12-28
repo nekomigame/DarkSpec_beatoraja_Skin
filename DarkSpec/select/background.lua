@@ -1,8 +1,27 @@
 -- DarkSpec 選曲画面: 背景・暗さ調整・トップバー（検索 / ソート / IR / 時計）
 local helper = require("common.helper")
+local refs   = require("common.refs")
 local config = require("select.config")
 
 local background = {}
+
+-- 数値表示定義の共通登録ヘルパー
+local function add_num(skin, id, ref_id, digit, zeropadding)
+    skin.value[#skin.value + 1] = {
+        id = id,
+        src = refs.num_grid.src,
+        x = 0,
+        y = 0,
+        w = refs.num_grid.w,
+        h = refs.num_grid.h,
+        divx = refs.num_grid.divx,
+        divy = refs.num_grid.divy,
+        digit = digit,
+        ref = ref_id,
+        align = 2,
+        zeropadding = zeropadding or 0,
+    }
+end
 
 function background.build(skin, theme, accent)
     local L = config.layout
@@ -36,7 +55,7 @@ function background.build(skin, theme, accent)
         font = "default_font",
         size = 20,
         align = 0,
-        ref = 30, -- beatoraja 検索文字列
+        ref = refs.text.SEARCH,
     }
     skin.destination[#skin.destination + 1] = helper.text_dst(
         "sel_search_text", 56, L.top_bar.y + 20, 390, 24, C.text_primary
@@ -48,13 +67,13 @@ function background.build(skin, theme, accent)
         font = "default_font",
         size = 18,
         align = 0,
-        ref = 12, -- ソート条件
+        ref = refs.text.FULLTITLE,
     }
     skin.destination[#skin.destination + 1] = helper.rect_dst(
-        "white", 480, L.top_bar.y + 12, 240, 40, C.bg_panel_sub, 220
+        "white", 480, L.top_bar.y + 12, 320, 40, C.bg_panel_sub, 220
     )
     skin.destination[#skin.destination + 1] = helper.text_dst(
-        "sel_sort_label", 496, L.top_bar.y + 21, 210, 22, accent
+        "sel_sort_label", 496, L.top_bar.y + 21, 290, 22, accent
     )
 
     -- IR 接続状態 / プロフィールバー（ON/OFF 可能）
@@ -67,7 +86,7 @@ function background.build(skin, theme, accent)
             font = "default_font",
             size = 18,
             align = 0,
-            ref = 2, -- プレイヤー名
+            ref = refs.text.PLAYER_NAME,
         }
         skin.destination[#skin.destination + 1] = helper.text_dst(
             "sel_ir_player", 1160, L.top_bar.y + 21, 240, 22, C.text_primary
@@ -77,44 +96,44 @@ function background.build(skin, theme, accent)
             font = "default_font",
             size = 16,
             align = 2,
-            constantText = "IR STATUS",
+            constantText = "IR READY",
         }
         skin.destination[#skin.destination + 1] = helper.text_dst(
             "sel_ir_status", 1410, L.top_bar.y + 22, 134, 20, accent
         )
     end
 
-    -- 時計 / セッション経過時間（ON/OFF 可能）
+    -- 時計 (HH:MM:SS)（ON/OFF 可能）
     if config.is_on(config.ids.CLOCK_ON, config.ids.CLOCK_OFF) then
         skin.destination[#skin.destination + 1] = helper.rect_dst(
             "white", 1580, L.top_bar.y + 12, 300, 40, C.bg_panel_sub, 220
         )
-        skin.value[#skin.value + 1] = {
-            id = "sel_clock_hour",
-            src = "white",
-            digit = 2,
-            ref = 27, -- 現在時刻（時）
-            align = 2,
-            zeropadding = 2,
-        }
-        skin.value[#skin.value + 1] = {
-            id = "sel_clock_min",
-            src = "white",
-            digit = 2,
-            ref = 28, -- 現在時刻（分）
-            align = 2,
-            zeropadding = 2,
-        }
+
+        add_num(skin, "sel_clock_hour", refs.number.TIME_HOUR, 2, 2)
+        add_num(skin, "sel_clock_min",  refs.number.TIME_MIN,  2, 2)
+        add_num(skin, "sel_clock_sec",  refs.number.TIME_SEC,  2, 2)
+
         skin.text[#skin.text + 1] = {
-            id = "sel_clock_text",
+            id = "sel_clock_sep1",
             font = "default_font",
             size = 20,
             align = 1,
-            constantText = "TIME / SESSION",
+            constantText = ":",
         }
-        skin.destination[#skin.destination + 1] = helper.text_dst(
-            "sel_clock_text", 1596, L.top_bar.y + 20, 268, 24, C.text_muted
-        )
+        skin.text[#skin.text + 1] = {
+            id = "sel_clock_sep2",
+            font = "default_font",
+            size = 20,
+            align = 1,
+            constantText = ":",
+        }
+
+        local cy = L.top_bar.y + 20
+        skin.destination[#skin.destination + 1] = helper.value_dst("sel_clock_hour", 1630, cy, 48, 24, C.text_primary)
+        skin.destination[#skin.destination + 1] = helper.text_dst("sel_clock_sep1",  1680, cy, 16, 24, C.text_muted)
+        skin.destination[#skin.destination + 1] = helper.value_dst("sel_clock_min",  1698, cy, 48, 24, C.text_primary)
+        skin.destination[#skin.destination + 1] = helper.text_dst("sel_clock_sep2",  1748, cy, 16, 24, C.text_muted)
+        skin.destination[#skin.destination + 1] = helper.value_dst("sel_clock_sec",  1766, cy, 48, 24, C.text_muted)
     end
 end
 

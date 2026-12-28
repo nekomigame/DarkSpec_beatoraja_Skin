@@ -1,8 +1,26 @@
--- DarkSpec 選曲画面: 楽曲・譜面情報 / 密度グラフ / 特殊ノーツ内訳
+-- DarkSpec 選曲画面: 楽曲・譜面情報 / 密度グラフ / 特殊ノーツ内訳（実データ連動）
 local helper = require("common.helper")
+local refs   = require("common.refs")
 local config = require("select.config")
 
 local info_panel = {}
+
+local function add_num(skin, id, ref_id, digit, zeropadding)
+    skin.value[#skin.value + 1] = {
+        id = id,
+        src = refs.num_grid.src,
+        x = 0,
+        y = 0,
+        w = refs.num_grid.w,
+        h = refs.num_grid.h,
+        divx = refs.num_grid.divx,
+        divy = refs.num_grid.divy,
+        digit = digit,
+        ref = ref_id,
+        align = 2,
+        zeropadding = zeropadding or 0,
+    }
+end
 
 function info_panel.build(skin, theme, accent)
     local P = config.layout.info_panel
@@ -17,13 +35,13 @@ function info_panel.build(skin, theme, accent)
         "white", P.x, P.y, 4, P.h, accent, 255
     )
 
-    -- ジャンル / 難易度タグ / 判定ランク
+    -- ジャンル / 難易度・判定ランク枠
     skin.text[#skin.text + 1] = {
         id = "info_genre",
         font = "default_font",
         size = 20,
         align = 0,
-        ref = 13, -- ジャンル
+        ref = refs.text.GENRE,
     }
     skin.destination[#skin.destination + 1] = helper.text_dst(
         "info_genre", P.x + 28, P.y + P.h - 44, P.w - 260, 24, accent
@@ -49,7 +67,7 @@ function info_panel.build(skin, theme, accent)
         font = "default_font",
         size = 42,
         align = 0,
-        ref = 10, -- 楽曲タイトル
+        ref = refs.text.TITLE,
         overflow = 1,
     }
     skin.destination[#skin.destination + 1] = helper.text_dst(
@@ -61,7 +79,7 @@ function info_panel.build(skin, theme, accent)
         font = "default_font",
         size = 22,
         align = 0,
-        ref = 11, -- サブタイトル
+        ref = refs.text.SUBTITLE,
         overflow = 1,
     }
     skin.destination[#skin.destination + 1] = helper.text_dst(
@@ -73,7 +91,7 @@ function info_panel.build(skin, theme, accent)
         font = "default_font",
         size = 26,
         align = 0,
-        ref = 14, -- アーティスト
+        ref = refs.text.ARTIST,
         overflow = 1,
     }
     skin.destination[#skin.destination + 1] = helper.text_dst(
@@ -85,7 +103,7 @@ function info_panel.build(skin, theme, accent)
         "white", P.x + 28, P.y + 150, P.w - 56, 1, C.border, 180
     )
 
-    -- BPM / ノーツ数 / 曲長（メトリクスカード）
+    -- メトリクスカード（BPM / NOTES / LENGTH / LEVEL）実数値連動
     local metrics = {
         { label = "BPM",    x = P.x + 28 },
         { label = "NOTES",  x = P.x + 28 + 260 },
@@ -109,7 +127,37 @@ function info_panel.build(skin, theme, accent)
         )
     end
 
-    -- 2. 密度グラフ & 特殊ノーツ内訳パネル（ON/OFF 可能）
+    -- BPM (MIN - MAIN - MAX)
+    add_num(skin, "info_val_bpm_main", refs.number.MAINBPM, 4, 0)
+    add_num(skin, "info_val_bpm_min",  refs.number.MINBPM,  3, 0)
+    add_num(skin, "info_val_bpm_max",  refs.number.MAXBPM,  3, 0)
+    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_bpm_main", P.x + 44,  P.y + 52, 96, 32, C.text_primary)
+    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_bpm_min",  P.x + 148, P.y + 44, 48, 18, C.text_muted)
+    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_bpm_max",  P.x + 200, P.y + 44, 48, 18, C.text_muted)
+
+    -- 総ノーツ数
+    add_num(skin, "info_val_notes", refs.number.TOTALNOTES, 5, 0)
+    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_notes", P.x + 304, P.y + 52, 160, 32, C.text_primary)
+
+    -- 曲長 (MM:SS)
+    add_num(skin, "info_val_len_min", refs.number.SONG_TIME_MIN, 2, 0)
+    add_num(skin, "info_val_len_sec", refs.number.SONG_TIME_SEC, 2, 2)
+    skin.text[#skin.text + 1] = {
+        id = "info_val_len_sep",
+        font = "default_font",
+        size = 24,
+        align = 1,
+        constantText = ":",
+    }
+    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_len_min", P.x + 568, P.y + 52, 56, 32, C.text_primary)
+    skin.destination[#skin.destination + 1] = helper.text_dst("info_val_len_sep",  P.x + 626, P.y + 56, 16, 24, C.text_muted)
+    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_len_sec", P.x + 644, P.y + 52, 56, 32, C.text_primary)
+
+    -- 譜面レベル
+    add_num(skin, "info_val_level", refs.number.PLAYLEVEL, 2, 0)
+    skin.destination[#skin.destination + 1] = helper.value_dst("info_val_level", P.x + 840, P.y + 52, 120, 32, accent)
+
+    -- 2. 密度グラフ (judgegraph) & 特殊ノーツ内訳パネル（ON/OFF 可能）
     local show_graph = config.is_on(config.ids.NOTES_GRAPH_ON, config.ids.NOTES_GRAPH_OFF)
     local show_special = config.is_on(config.ids.SPECIAL_NOTES_ON, config.ids.SPECIAL_NOTES_OFF)
 
@@ -133,6 +181,22 @@ function info_panel.build(skin, theme, accent)
             skin.destination[#skin.destination + 1] = helper.rect_dst(
                 "white", G.x + 24, G.y + 20, graph_w, G.h - 62, C.bg_panel_sub, 240
             )
+
+            -- beatoraja 密度分布グラフ（type = 0: ノーツ分布）
+            skin.judgegraph[#skin.judgegraph + 1] = {
+                id = "sel_notes_graph",
+                type = 0,
+                backTexOff = 1,
+            }
+            skin.bpmgraph[#skin.bpmgraph + 1] = {
+                id = "sel_bpm_graph",
+            }
+            skin.destination[#skin.destination + 1] = helper.rect_dst(
+                "sel_notes_graph", G.x + 24, G.y + 20, graph_w, G.h - 62, accent, 210
+            )
+            skin.destination[#skin.destination + 1] = helper.rect_dst(
+                "sel_bpm_graph", G.x + 24, G.y + 20, graph_w, G.h - 62, theme.accents.amber, 160
+            )
         end
 
         if show_special then
@@ -144,13 +208,35 @@ function info_panel.build(skin, theme, accent)
             skin.text[#skin.text + 1] = {
                 id = "special_notes_label",
                 font = "default_font",
-                size = 16,
+                size = 15,
                 align = 0,
-                constantText = "SPECIAL NOTES (SCR / CN / BSS / MINE)",
+                constantText = "SPECIAL NOTES",
             }
             skin.destination[#skin.destination + 1] = helper.text_dst(
                 "special_notes_label", sx + 14, G.y + G.h - 46, sw - 28, 18, accent
             )
+
+            local specials = {
+                { key = "scr",  label = "SCR",  ref = refs.number.NOTES_SCR },
+                { key = "cn",   label = "CN",   ref = refs.number.NOTES_CN },
+                { key = "bss",  label = "BSS",  ref = refs.number.NOTES_BSS },
+                { key = "mine", label = "MINE", ref = refs.number.NOTES_MINE },
+            }
+            for i, sp in ipairs(specials) do
+                local ry = G.y + G.h - 52 - i * 24
+                local lid = "sp_label_" .. sp.key
+                local vid = "sp_val_" .. sp.key
+                skin.text[#skin.text + 1] = {
+                    id = lid,
+                    font = "default_font",
+                    size = 15,
+                    align = 0,
+                    constantText = sp.label,
+                }
+                add_num(skin, vid, sp.ref, 4, 0)
+                skin.destination[#skin.destination + 1] = helper.text_dst(lid, sx + 16, ry, 80, 18, C.text_muted)
+                skin.destination[#skin.destination + 1] = helper.value_dst(vid, sx + sw - 108, ry, 92, 18, C.text_primary)
+            end
         end
     end
 end
