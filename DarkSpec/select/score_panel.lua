@@ -5,6 +5,7 @@ local config = require("select.config")
 
 local score_panel = {}
 
+-- 数値表示定義の共通登録ヘルパー（beatoraja 仕様: align=0 右揃え, zeropadding=1 で先頭0埋め）
 local function add_num(skin, id, ref_id, digit, zeropadding)
     skin.value[#skin.value + 1] = {
         id = id,
@@ -17,8 +18,9 @@ local function add_num(skin, id, ref_id, digit, zeropadding)
         divy = refs.num_grid.divy,
         digit = digit,
         ref = ref_id,
-        align = 2,
+        align = 0,
         zeropadding = zeropadding or 0,
+        padding = zeropadding or 0,
     }
 end
 
@@ -76,11 +78,11 @@ function score_panel.build(skin, theme, accent)
         )
     end
 
-    -- 自己ベスト各項目（EXスコア / スコアレート / ミス数 / 最大コンボ / 理論値）
+    -- 自己ベスト各項目（EXスコア / 理論値 / スコアレート小数第2位まで / ミス数 / 最大コンボ）
     local stats = {
         { key = "ex",    label = "EX SCORE",  ref = refs.number.SCORE,      digit = 5 },
         { key = "maxex", label = "MAX SCORE", ref = refs.number.MAXSCORE,   digit = 5 },
-        { key = "rate",  label = "RATE (%)",  ref = refs.number.SCORE_RATE, digit = 3 },
+        { key = "rate",  label = "RATE (%)",  ref = refs.number.SCORE_RATE, digit = 3, dec_ref = refs.number.SCORE_RATE_DEC },
         { key = "miss",  label = "MISS",      ref = refs.number.MINBP,      digit = 4 },
         { key = "combo", label = "MAX COMBO", ref = refs.number.MAXCOMBO,   digit = 5 },
     }
@@ -95,10 +97,28 @@ function score_panel.build(skin, theme, accent)
             align = 0,
             constantText = st.label,
         }
-        add_num(skin, vid, st.ref, st.digit, 0)
-        skin.destination[#skin.destination + 1] = helper.text_dst(lid, S.x + 24, ry, 110, 18, C.text_muted)
-        -- 1桁幅 w=14, h=18（num.png 比率 0.75 を維持）
-        skin.destination[#skin.destination + 1] = helper.value_dst(vid, S.x + 150, ry, 14, 18, C.text_primary)
+        skin.destination[#skin.destination + 1] = helper.text_dst(lid, S.x + 24, ry, 108, 18, C.text_muted)
+
+        if st.dec_ref then
+            -- 小数点第2位まで表示 (例: 98.45)
+            add_num(skin, vid, st.ref, 3, 0)
+            add_num(skin, vid .. "_dec", st.dec_ref, 2, 1)
+            local dot_id = vid .. "_dot"
+            skin.text[#skin.text + 1] = {
+                id = dot_id,
+                font = "default_font",
+                size = 18,
+                align = 1,
+                constantText = ".",
+            }
+            skin.destination[#skin.destination + 1] = helper.value_dst(vid, S.x + 148, ry, 14, 18, C.text_primary)
+            skin.destination[#skin.destination + 1] = helper.text_dst(dot_id, S.x + 194, ry, 8, 18, C.text_primary)
+            skin.destination[#skin.destination + 1] = helper.value_dst(vid .. "_dec", S.x + 198, ry, 14, 18, C.text_primary)
+        else
+            add_num(skin, vid, st.ref, st.digit, 0)
+            -- 右揃え (align=0): 1桁幅 w=14, h=18（num.png 比率 0.75 を維持）
+            skin.destination[#skin.destination + 1] = helper.value_dst(vid, S.x + 150, ry, 14, 18, C.text_primary)
+        end
     end
 
     -- 判定内訳表示（PG / GR / GD / BD / PR、ON/OFF 可能）
@@ -189,12 +209,28 @@ function score_panel.build(skin, theme, accent)
                 rid, R.x + 34, ry + 8, 40, 16, accent
             )
 
+            local name_ref = refs.text["RANKING_NAME_" .. rank_num]
+            if name_ref then
+                local nid = "rival_rank_name_" .. rank_num
+                skin.text[#skin.text + 1] = {
+                    id = nid,
+                    font = "default_font",
+                    size = 15,
+                    align = 0,
+                    ref = name_ref,
+                    overflow = 1,
+                }
+                skin.destination[#skin.destination + 1] = helper.text_dst(
+                    nid, R.x + 76, ry + 8, R.w - 200, 18, C.text_primary
+                )
+            end
+
             local score_ref = refs.number["RANKING_SCORE_" .. rank_num]
             if score_ref then
                 local vid = "rival_rank_score_" .. rank_num
                 add_num(skin, vid, score_ref, 5, 0)
                 skin.destination[#skin.destination + 1] = helper.value_dst(
-                    vid, R.x + R.w - 110, ry + 7, 14, 18, C.text_primary
+                    vid, R.x + R.w - 102, ry + 7, 14, 18, C.text_primary
                 )
             end
         end

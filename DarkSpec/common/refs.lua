@@ -13,6 +13,13 @@ refs.text = {
     ARTIST      = 14,
     SUBARTIST   = 15,
     SEARCH      = 30,
+
+    -- オンラインランキング / ライバル名 (1〜5位: STRING_RANKING1〜5_NAME)
+    RANKING_NAME_1 = 120,
+    RANKING_NAME_2 = 121,
+    RANKING_NAME_3 = 122,
+    RANKING_NAME_4 = 123,
+    RANKING_NAME_5 = 124,
 }
 
 -- 数値参照 ID (NUMBER_*)
@@ -50,11 +57,12 @@ refs.number = {
     SONG_TIME_MIN   = 1163,
     SONG_TIME_SEC   = 1164,
 
-    -- 特殊ノーツ内訳（beatoraja 拡張参照 / 環境に応じて調整）
-    NOTES_SCR       = 350,
-    NOTES_CN        = 351,
-    NOTES_BSS       = 352,
-    NOTES_MINE      = 353,
+    -- 特殊ノーツ内訳（beatoraja 公式 SkinProperty.java 準拠）
+    NOTES_NORMAL    = 350, -- NUMBER_TOTALNOTE_NORMAL (通常ノーツ)
+    NOTES_LN        = 351, -- NUMBER_TOTALNOTE_LN (LN / CN)
+    NOTES_SCRATCH   = 352, -- NUMBER_TOTALNOTE_SCRATCH (スクラッチ)
+    NOTES_BSS       = 353, -- NUMBER_TOTALNOTE_BSS (バックスピン独立分類)
+    NOTES_MINE      = 354, -- NUMBER_TOTALNOTE_MINE (地雷)
 
     -- ランキングスコア (1〜5位)
     RANKING_SCORE_1 = 380,

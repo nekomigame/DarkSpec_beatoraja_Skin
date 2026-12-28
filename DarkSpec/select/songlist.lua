@@ -48,7 +48,7 @@ function songlist.build(skin, theme, accent)
         overflow = 1,
     }
 
-    -- 曲リスト用レベル数値定義（beatoraja 公式仕様: level は skin.value を参照する）
+    -- 曲リスト用レベル数値定義（beatoraja 公式仕様: level は skin.value、align=0 で右揃え）
     skin.value[#skin.value + 1] = {
         id = "songbar_level",
         src = refs.num_grid.src,
@@ -59,7 +59,7 @@ function songlist.build(skin, theme, accent)
         divx = refs.num_grid.divx,
         divy = refs.num_grid.divy,
         digit = 2,
-        align = 2,
+        align = 0,
     }
 
     -- バー種別ごとの画像定義（公式 default/select.json 準拠: 8要素の imageset が必須）
