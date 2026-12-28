@@ -14,6 +14,11 @@ desktop.ini
 .env
 .env.*
 
+# Python 仮想環境・キャッシュ
+.venv/
+__pycache__/
+*.py[cod]
+
 # ログ・一時ファイル
 *.log
 *.tmp
