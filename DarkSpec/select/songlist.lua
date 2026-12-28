@@ -129,7 +129,23 @@ function songlist.build(skin, theme, accent)
     }
 
     -- 曲リスト配置
-    skin.destination[#skin.destination + 1] = { id = "songlist" }
+    -- beatoraja は destination の dst が空だと「描画されないSkinObject」として削除するため必須
+    skin.destination[#skin.destination + 1] = {
+        id = "songlist",
+        dst = {
+            {
+                time = 0,
+                x = 0,
+                y = 0,
+                w = theme.resolution.w,
+                h = theme.resolution.h,
+                a = 255,
+                r = 255,
+                g = 255,
+                b = 255,
+            },
+        },
+    }
 
     -- 選択中バーのアクセントライン（視認性向上）
     local center_y = L.y + (L.bar_count - 1 - L.center) * (L.bar_h + L.bar_gap)
