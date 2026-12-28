@@ -14,6 +14,7 @@ end
 local theme       = require("common.theme")
 local options     = require("common.options")
 local helper      = require("common.helper")
+local assets      = require("common.assets")
 local config      = require("select.config")
 local background  = require("select.background")
 local songlist    = require("select.songlist")
@@ -51,19 +52,10 @@ local function main()
 
     local accent = theme.get_accent(options.get_accent_name())
 
-    -- 共通ソース定義（矩形描画用の1x1白PNG + 数値画像フォント）
-    -- num_font は次フェーズのアセット準備で common/parts/num.png を配置する
-    skin.source = {
-        { id = "white",    path = "common/parts/white.png" },
-        { id = "num_font", path = "common/parts/num.png" },
-    }
-    skin.font = {
-        -- common/parts/ に配置されたフォント（IPAフォント等）を自動検出
-        { id = "default_font", path = helper.resolve_font() },
-    }
-    skin.image = {
-        { id = "white", src = "white", x = 0, y = 0, w = 1, h = 1 },
-    }
+    -- 共通ソース・フォント・イメージ定義（assets.lua で一元管理）
+    skin.source = assets.sources()
+    skin.font   = assets.fonts()
+    skin.image  = assets.images()
     skin.value = {}
     skin.text = {}
     skin.slider = {}
