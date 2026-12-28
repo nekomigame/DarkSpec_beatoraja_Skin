@@ -5,12 +5,12 @@ local config = require("select.config")
 local songlist = {}
 
 -- 曲リストのバー座標テーブルを生成する
-local function build_bar_dst(x, y, w, h, gap, count, color, alpha)
+local function build_bar_dst(image_id, x, y, w, h, gap, count, color, alpha)
     local dst = {}
     for i = 0, count - 1 do
         local bar_y = y + (count - 1 - i) * (h + gap)
         dst[#dst + 1] = {
-            id = "white",
+            id = image_id,
             dst = {
                 {
                     time = 0,
@@ -54,25 +54,25 @@ function songlist.build(skin, theme, accent)
     }
 
     -- 選択中 / 非選択バー用イメージ定義
-    skin.image[#skin.image + 1] = { id = "bar_off", src = "white", x = 0, y = 0, w = 1, h = 1 }
-    skin.image[#skin.image + 1] = { id = "bar_on",  src = "white", x = 0, y = 0, w = 1, h = 1 }
+    skin.image[#skin.image + 1] = { id = "bar_off",  src = "white", x = 0, y = 0, w = 1, h = 1 }
+    skin.image[#skin.image + 1] = { id = "bar_on",   src = "white", x = 0, y = 0, w = 1, h = 1 }
     skin.image[#skin.image + 1] = { id = "bar_lamp", src = "white", x = 0, y = 0, w = 1, h = 1 }
 
-    -- 曲リスト本体
+    -- 曲リスト本体（listoff / liston は bar_off / bar_on イメージを参照）
     skin.songlist = {
         id = "songlist",
         center = L.center,
         clickable = { 2, 3, 4, 5, 6, 7, 8, 9, 10 },
-        listoff = build_bar_dst(L.x, L.y, L.w, L.bar_h, L.bar_gap, L.bar_count, C.bg_panel_sub, 200),
-        liston = build_bar_dst(L.x - 12, L.y, L.w + 12, L.bar_h, L.bar_gap, L.bar_count, accent, 90),
+        listoff = build_bar_dst("bar_off", L.x, L.y, L.w, L.bar_h, L.bar_gap, L.bar_count, C.bg_panel_sub, 200),
+        liston = build_bar_dst("bar_on", L.x - 12, L.y, L.w + 12, L.bar_h, L.bar_gap, L.bar_count, accent, 95),
         level = {
-            { id = "songbar_level", dst = { { x = L.x + 12, y = 14, w = 64, h = 24 } } },
+            { id = "songbar_level", dst = { { time = 0, x = 72, y = 16, w = 64, h = 24 } } },
         },
         text = {
-            { id = "songbar_title", dst = { { x = L.x + 92, y = 14, w = L.w - 220, h = 26 } } },
+            { id = "songbar_title", dst = { { time = 0, x = 92, y = 16, w = L.w - 140, h = 26 } } },
         },
         lamp = {
-            { id = "bar_lamp", dst = { { x = L.x, y = 0, w = 8, h = L.bar_h } } },
+            { id = "bar_lamp", dst = { { time = 0, x = 0, y = 0, w = 8, h = L.bar_h } } },
         },
         playerlamp = {},
         rivallamp = {},

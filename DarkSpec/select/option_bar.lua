@@ -20,10 +20,10 @@ function option_bar.build(skin, theme, accent)
         "white", B.x, B.h - 1, B.w, 1, C.border, 200
     )
 
-    -- プレイオプション確認カード（RANDOM / GAUGE / HS / ASSIST / DP / EFFECT）
+    -- プレイオプション確認カード（RANDOM / GAUGE / HS / ASSIST / LN TYPE / AUTO）
     local items = { "RANDOM", "GAUGE", "HS / FIX", "ASSIST", "LN TYPE", "AUTO" }
-    local card_w = 180
-    local gap = 16
+    local card_w = 172
+    local gap = 14
     local start_x = 40
 
     for i, label in ipairs(items) do
@@ -47,7 +47,7 @@ function option_bar.build(skin, theme, accent)
         )
     end
 
-    -- 操作ヒント（右端）
+    -- 操作ヒント（右端、align=2 は x が右端基準）
     skin.text[#skin.text + 1] = {
         id = "opt_bar_hint",
         font = "default_font",
@@ -56,7 +56,7 @@ function option_bar.build(skin, theme, accent)
         constantText = "ENTER: PLAY  /  F1-F4: OPTION  /  TAB: SEARCH",
     }
     skin.destination[#skin.destination + 1] = helper.text_dst(
-        "opt_bar_hint", 1280, 24, 600, 18, C.text_muted
+        "opt_bar_hint", 1880, 24, 600, 18, C.text_muted
     )
 end
 
