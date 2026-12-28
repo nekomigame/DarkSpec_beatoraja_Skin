@@ -44,8 +44,8 @@ local function main()
         { id = "white", path = "common/parts/white.png" },
     }
     skin.font = {
-        -- フォントファイルは環境に合わせて common/parts/ へ配置して差し替え可能
-        { id = "default_font", path = "common/parts/font.ttf" },
+        -- common/parts/ に配置されたフォント（IPAフォント等）を自動検出
+        { id = "default_font", path = helper.resolve_font() },
     }
     skin.image = {
         { id = "white", src = "white", x = 0, y = 0, w = 1, h = 1 },

@@ -37,6 +37,45 @@ function helper.path(relative_path)
     return relative_path
 end
 
+-- common/parts/ 内のフォントファイルを候補から自動検出する
+-- beatoraja (LuaJ) でも安全に動くよう、io.open のみで存在確認を行う
+local FONT_CANDIDATES = {
+    "common/parts/ipaexg.ttf",
+    "common/parts/ipaexm.ttf",
+    "common/parts/ipag.ttf",
+    "common/parts/ipagp.ttf",
+    "common/parts/ipam.ttf",
+    "common/parts/ipamp.ttf",
+    "common/parts/font.ttf",
+    "common/parts/font.otf",
+}
+
+local function file_exists(path)
+    local ok, f = pcall(io.open, path, "rb")
+    if ok and f then
+        f:close()
+        return true
+    end
+    return false
+end
+
+function helper.resolve_font(candidates)
+    local list = candidates or FONT_CANDIDATES
+    for _, rel_path in ipairs(list) do
+        if file_exists(rel_path) then
+            return rel_path
+        end
+        if skin_config and type(skin_config.get_path) == "function" then
+            local ok, resolved = pcall(skin_config.get_path, rel_path)
+            if ok and resolved and file_exists(resolved) then
+                return rel_path
+            end
+        end
+    end
+    -- どれも確認できない場合の既定パス（IPAex明朝）
+    return "common/parts/ipaexm.ttf"
+end
+
 -- 単色矩形（white ソース前提）の destination 要素を生成する
 function helper.rect_dst(id, x, y, w, h, color, alpha_override, op)
     local entry = {
