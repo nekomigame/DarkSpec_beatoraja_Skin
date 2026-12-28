@@ -5,10 +5,10 @@
 ---
 
 ## 1. 共通基盤・アセット準備
-- [x] 数字表示用の画像フォント（bitmap number sheet: `DarkSpec/common/parts/num.png`）を Python (`scripts/generate_num_font.py`) で生成・配置する
-- [ ] 現在の `select.luaskin` を beatoraja 実機に配置し、読み込み・LuaJ互換性・日本語フォント描画を確認する
-- [ ] 必要に応じて共通アセット（クリアランプアイコン、難易度バッジ、パネル装飾パーツ等）を準備する
-- [ ] `common/theme.lua` のアクセントカラー / 背景暗さ切替が各画面で一貫して反映される仕組みを整える
+- [x] 数字表示用の画像フォント（bitmap number sheet: `DarkSpec/common/parts/num.png`）を Python (`scripts/generate_num_font.py`) で生成・配置する（`ipaexg.ttf` で再生成済み）
+- [x] 現在の `select.luaskin` を beatoraja 実機に配置し、読み込み・LuaJ互換性・日本語フォント描画を確認する
+- [x] 共通アセット（`lamp.png`, `diff_badge.png`, `panel_grad.png`）を Python (`scripts/generate_common_assets.py`) で生成し、`common/assets.lua` で一元管理する
+- [x] `common/theme.lua` にクリアランプ色・難易度色を追加し、全画面共通の参照基盤を整える
 
 ---
 
